@@ -1,0 +1,16 @@
+.dashboard-card {
+    transition: transform 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+}
+
+.dashboard-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.section-card {
+    margin-top: 30px;
+}

@@ -1,0 +1,405 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+.emd-root {
+    font-family: 'Inter', sans-serif;
+    padding: 28px;
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+/* WELCOME */
+
+.emd-welcome {
+    background: white;
+    border-radius: 24px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
+}
+
+.emd-greeting {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.emd-welcome h1 {
+    color: #0f172a;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.emd-apply-btn {
+    background: #2563eb;
+    color: white;
+
+    padding: 12px 22px;
+
+    border-radius: 12px;
+
+    text-decoration: none;
+    font-weight: 600;
+
+    transition: .25s;
+}
+
+.emd-apply-btn:hover {
+    background: #1d4ed8;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* PROFILE */
+
+.emd-profile-card {
+    background: white;
+
+    border-radius: 24px;
+
+    padding: 28px;
+
+    margin-bottom: 24px;
+
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
+}
+
+.emd-avatar-lg {
+    width: 80px;
+    height: 80px;
+
+    border-radius: 20px;
+
+    background: linear-gradient(
+            135deg,
+            #2563eb,
+            #60a5fa
+    );
+
+    color: white;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.emd-profile-main {
+    flex: 1;
+}
+
+.emd-profile-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.emd-profile-role {
+    color: #64748b;
+    margin-top: 4px;
+    margin-bottom: 18px;
+}
+
+.emd-profile-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.emd-status-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.emd-status-pill.Active {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.emd-status-pill.Inactive {
+    background: #fef2f2;
+    color: #ef4444;
+}
+
+.emd-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.emd-info-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+
+    gap: 16px;
+}
+
+.emd-info-label {
+    color: #94a3b8;
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.emd-info-value {
+    margin-top: 4px;
+    color: #0f172a;
+    font-size: 14px;
+}
+
+.dept-badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* STATS */
+
+.emd-stats-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+
+    gap: 20px;
+
+    margin-bottom: 24px;
+}
+
+.emd-stat-card {
+    background: white;
+
+    border-radius: 20px;
+
+    padding: 22px;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    transition: .25s;
+
+    box-shadow: 0 10px 25px rgba(15, 23, 42, .06);
+}
+
+.emd-stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.emd-stat-icon {
+    width: 55px;
+    height: 55px;
+
+    border-radius: 14px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 22px;
+}
+
+.emd-stat-value {
+    font-size: 34px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.emd-stat-label {
+    color: #64748b;
+    margin-top: 4px;
+}
+
+/* HISTORY */
+
+.emd-history-card {
+    background: white;
+
+    border-radius: 24px;
+
+    overflow: hidden;
+
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .06);
+}
+
+.emd-history-top {
+    padding: 20px 24px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.emd-history-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.emd-count-badge {
+    background: #eff6ff;
+    color: #2563eb;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+
+    font-weight: 600;
+}
+
+/* TABLE */
+
+.emd-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.emd-table thead tr {
+    background: #f8fafc;
+}
+
+.emd-table th {
+    padding: 14px 18px;
+
+    text-align: left;
+
+    font-size: 12px;
+
+    text-transform: uppercase;
+
+    color: #64748b;
+}
+
+.emd-table td {
+    padding: 16px 18px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.emd-table tbody tr:hover td {
+    background: #f8fafc;
+}
+
+.emd-reason {
+    color: #64748b;
+}
+
+/* STATUS */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.APPROVED {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.status-badge.PENDING {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.status-badge.REJECTED {
+    background: #fef2f2;
+    color: #ef4444;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* EMPTY */
+
+.emd-empty {
+    text-align: center;
+    padding: 70px 20px;
+}
+
+.emd-empty h3 {
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.emd-empty p {
+    color: #64748b;
+}
+
+/* ERROR */
+
+.emd-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+
+    color: #dc2626;
+
+    padding: 14px 18px;
+
+    border-radius: 12px;
+
+    margin-bottom: 20px;
+}
+
+/* SKELETON */
+
+.emd-skel-line {
+    background: linear-gradient(
+            90deg,
+            #f1f5f9 25%,
+            #e2e8f0 50%,
+            #f1f5f9 75%
+    );
+
+    background-size: 200% 100%;
+
+    animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
