@@ -16,5 +16,7 @@ public interface EmployeeService {
 
   List<Employee> getEmployees(String keyword, String department);
 
+  List<Employee> getEmployees(String keyword, String department, int page, int pageSize);
+
   Employee getEmployeeByEmail(String email);
 }

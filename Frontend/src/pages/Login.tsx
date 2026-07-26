@@ -18,8 +18,11 @@ function Login() {
 
     try {
       const response = await api.post('/login', { email, password });
-      localStorage.setItem('role', response.data.role);
       const data = response.data;
+      if (data.token) {
+        localStorage.setItem('jwt_token', data.token);
+      }
+      localStorage.setItem('role', data.role);
 
       if (data.role === 'ADMIN') {
         navigate('/admin/dashboard');

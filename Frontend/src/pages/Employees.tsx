@@ -13,6 +13,9 @@ function Employees() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [error, setError] = useState('');
 
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(7); // Default 7 employees per page as requested
+
   const departments = [
     'IT',
     'HR',
@@ -37,44 +40,51 @@ function Employees() {
 
   const getInitials = (name: string) =>
     name
-      .split(' ')
+      ?.split(' ')
       .map((n) => n[0])
       .join('')
       .toUpperCase()
-      .slice(0, 2);
+      .slice(0, 2) ?? '?';
 
   const avatarColors = [
-    '#2563eb',
-    '#7c3aed',
-    '#16a34a',
-    '#ea580c',
-    '#0284c7',
-    '#e11d48',
-    '#ca8a04',
-    '#9333ea',
+    'linear-gradient(135deg, #2563eb, #1d4ed8)',
+    'linear-gradient(135deg, #7c3aed, #6d28d9)',
+    'linear-gradient(135deg, #16a34a, #15803d)',
+    'linear-gradient(135deg, #ea580c, #c2410c)',
+    'linear-gradient(135deg, #0284c7, #0369a1)',
+    'linear-gradient(135deg, #e11d48, #be123c)',
+    'linear-gradient(135deg, #ca8a04, #a16207)',
+    'linear-gradient(135deg, #9333ea, #7e22ce)',
   ];
 
-  const getAvatarColor = (id: number) => avatarColors[id % avatarColors.length];
+  const getAvatarBg = (id: number) => avatarColors[id % avatarColors.length];
 
-  const fetchEmployees = async () => {
+  const fetchEmployees = async (targetPage = page) => {
     setLoading(true);
     setError('');
     try {
-      const response = await api.get(`/api/employees?keyword=${search}&department=${department}`);
+      const response = await api.get('/api/employees', {
+        params: {
+          keyword: search,
+          department,
+          page: targetPage,
+          pageSize,
+        },
+      });
       setEmployees(response.data);
-    } catch (error) {
-      console.error(error);
-      setError('Failed to load employees. Please try again.');
+    } catch (err) {
+      console.error(err);
+      setError('Failed to load employees. Please check backend connection.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchEmployees();
-  }, []);
+    fetchEmployees(page);
+  }, [page, department, pageSize]);
 
-  const handleDelete = async (id: number | undefined) => {
+  const handleDelete = (id: number | undefined) => {
     if (!id) return;
     setDeleteId(id);
   };
@@ -84,8 +94,8 @@ function Employees() {
     try {
       await api.delete(`/api/employees/${deleteId}`);
       setEmployees(employees.filter((e) => e.id !== deleteId));
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
       setError('Failed to delete employee.');
     } finally {
       setDeleteId(null);
@@ -93,70 +103,117 @@ function Employees() {
   };
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') fetchEmployees();
+    if (e.key === 'Enter') {
+      setPage(1);
+      fetchEmployees(1);
+    }
+  };
+
+  const handleClearFilters = () => {
+    setSearch('');
+    setDepartment('');
+    setPage(1);
   };
 
   return (
     <AdminLayout>
-      <>
-        <div className="emp-root mt-4">
-          {/* Header */}
-          <div className="emp-header">
-            <div className="emp-header-left">
-              <h1>Employees</h1>
-              <p>Manage and view all employees in your organization.</p>
-            </div>
-            <Link to="/employees/add" className="add-emp-btn">
-              ＋ Add Employee
-            </Link>
+      <div className="emp-root-noscroll">
+        {/* Top Header Card */}
+        <div className="emp-header-compact">
+          <div className="emp-header-left">
+            <div className="emp-header-badge">👥 Employee Directory</div>
+            <h1>Employee Directory</h1>
+            <p>Manage and view team members in a single screen dashboard.</p>
           </div>
+          <Link to="/employees/add" className="add-emp-btn-compact">
+            <span>＋ Add Employee</span>
+          </Link>
+        </div>
 
-          {/* Search bar */}
-          <div className="emp-search-bar">
-            <div className="emp-search-wrap">
-              <span className="emp-search-icon">🔍</span>
-              <input
-                type="text"
-                className="emp-search-input"
-                placeholder="Search by name or email…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={handleSearchKeyDown}
-              />
-            </div>
-            <select
-              className="emp-dept-select"
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-            >
-              <option value="">All Departments</option>
-              {departments.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-            <button className="emp-search-btn" onClick={fetchEmployees}>
-              🔍 Search
+        {/* Search & Filter Control Bar */}
+        <div className="emp-search-bar-compact">
+          <div className="emp-search-wrap">
+            <span className="emp-search-icon">🔍</span>
+            <input
+              type="text"
+              className="emp-search-input-compact"
+              placeholder="Search by name or email... (Enter)"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
+            />
+          </div>
+          <select
+            className="emp-dept-select-compact"
+            value={department}
+            onChange={(e) => {
+              setDepartment(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">All Departments</option>
+            {departments.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+
+          <button
+            className="emp-search-btn-compact"
+            onClick={() => {
+              setPage(1);
+              fetchEmployees(1);
+            }}
+          >
+            Search
+          </button>
+
+          {(search || department) && (
+            <button className="emp-reset-btn-compact" onClick={handleClearFilters}>
+              Clear Filters
             </button>
+          )}
+        </div>
+
+        {/* Error Alert */}
+        {error && (
+          <div className="emp-error-compact">
+            <span>⚠️ {error}</span>
+          </div>
+        )}
+
+        {/* Table Card Container */}
+        <div className="emp-table-card-noscroll">
+          <div className="emp-table-top-compact">
+            <span className="emp-table-title">Employees List</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <label style={{ fontSize: '12px', color: '#64748b', fontWeight: 500 }}>Rows per page:</label>
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                style={{
+                  padding: '3px 8px',
+                  borderRadius: '6px',
+                  border: '1px solid #cbd5e1',
+                  fontSize: '12px',
+                  background: '#f8fafc',
+                }}
+              >
+                <option value={7}>7</option>
+                <option value={5}>5</option>
+                <option value={8}>8</option>
+                <option value={10}>10</option>
+              </select>
+              <span className="emp-count-badge">Page {page} • {employees.length} Records</span>
+            </div>
           </div>
 
-          {/* Error */}
-          {error && (
-            <div className="emp-error">
-              <span>⚠️</span>
-              <span>{error}</span>
-            </div>
-          )}
-
-          {/* Table card */}
-          <div className="emp-table-card">
-            <div className="emp-table-top">
-              <span className="emp-table-title">All Employees</span>
-              <span className="emp-count-badge">{employees.length} total</span>
-            </div>
-
-            <table className="emp-table">
+          <div className="emp-table-wrapper">
+            <table className="emp-table-compact">
               <thead>
                 <tr>
                   <th>ID</th>
@@ -164,33 +221,24 @@ function Employees() {
                   <th>Email</th>
                   <th>Department</th>
                   <th>Role</th>
-                  <th>Actions</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {/* Skeleton */}
+                {/* Skeleton Loader */}
                 {loading &&
-                  [1, 2, 3, 4, 5].map((i) => (
+                  [1, 2, 3, 4, 5, 6, 7].map((i) => (
                     <tr className="skeleton-row" key={i}>
-                      <td>
-                        <div className="skeleton-line" style={{ width: 32 }} />
-                      </td>
-                      <td>
-                        <div className="skeleton-line" style={{ width: 140 }} />
-                      </td>
-                      <td>
-                        <div className="skeleton-line" style={{ width: 180 }} />
-                      </td>
-                      <td>
-                        <div className="skeleton-line" style={{ width: 90 }} />
-                      </td>
-                      <td>
-                        <div className="skeleton-line" style={{ width: 110 }} />
-                      </td>
+                      <td><div className="skeleton-line" style={{ width: 30 }} /></td>
+                      <td><div className="skeleton-line" style={{ width: 140 }} /></td>
+                      <td><div className="skeleton-line" style={{ width: 160 }} /></td>
+                      <td><div className="skeleton-line" style={{ width: 80 }} /></td>
+                      <td><div className="skeleton-line" style={{ width: 70 }} /></td>
+                      <td style={{ textAlign: 'right' }}><div className="skeleton-line" style={{ width: 100, marginLeft: 'auto' }} /></td>
                     </tr>
                   ))}
 
-                {/* Data rows */}
+                {/* Data Rows */}
                 {!loading &&
                   employees.map((employee) => {
                     const dept = departmentColors[employee.department] ?? {
@@ -200,13 +248,13 @@ function Employees() {
                     return (
                       <tr key={employee.id}>
                         <td>
-                          <span className="emp-id-badge">#{employee.id}</span>
+                          <span className="emp-id-badge-compact">#{employee.id}</span>
                         </td>
                         <td>
                           <div className="emp-name-cell">
                             <div
-                              className="emp-avatar"
-                              style={{ background: getAvatarColor(employee.id ?? 0) }}
+                              className="emp-avatar-compact"
+                              style={{ background: getAvatarBg(employee.id ?? 0) }}
                             >
                               {getInitials(employee.name)}
                             </div>
@@ -216,11 +264,11 @@ function Employees() {
                           </div>
                         </td>
                         <td>
-                          <span className="emp-email">{employee.email}</span>
+                          <span className="emp-email-compact">{employee.email}</span>
                         </td>
                         <td>
                           <span
-                            className="dept-badge"
+                            className="dept-badge-compact"
                             style={{ background: dept.bg, color: dept.color }}
                           >
                             {employee.department}
@@ -228,27 +276,22 @@ function Employees() {
                         </td>
                         <td>
                           <span
-                            className="ed-profile-role"
+                            className="role-badge-compact"
                             style={{
-                              backgroundColor: employee.role === 'ADMIN' ? '#dc3545' : '#198754',
-                              color: '#fff',
-                              padding: '4px 10px',
-                              borderRadius: '12px',
-                              fontSize: '12px',
-                              fontWeight: '600',
-                              textTransform: 'uppercase',
+                              backgroundColor: employee.role === 'ADMIN' ? '#fee2e2' : '#dcfce7',
+                              color: employee.role === 'ADMIN' ? '#991b1b' : '#166534',
                             }}
                           >
                             {employee.role}
                           </span>
                         </td>
                         <td>
-                          <div className="emp-actions">
-                            <Link to={`/employees/edit/${employee.id}`} className="action-edit-btn">
+                          <div className="emp-actions-compact">
+                            <Link to={`/employees/edit/${employee.id}`} className="action-edit-btn-compact">
                               ✏️ Edit
                             </Link>
                             <button
-                              className="action-delete-btn"
+                              className="action-delete-btn-compact"
                               onClick={() => handleDelete(employee.id)}
                             >
                               🗑️ Delete
@@ -259,16 +302,14 @@ function Employees() {
                     );
                   })}
 
-                {/* Empty state */}
+                {/* Empty State */}
                 {!loading && employees.length === 0 && (
                   <tr>
-                    <td colSpan={5}>
-                      <div className="emp-empty">
+                    <td colSpan={6}>
+                      <div className="emp-empty-compact">
                         <div className="emp-empty-icon">👥</div>
                         <h3>No employees found</h3>
-                        <p>
-                          Try adjusting your search or department filter, or add a new employee.
-                        </p>
+                        <p>Adjust your search criteria or clear filters.</p>
                       </div>
                     </td>
                   </tr>
@@ -276,30 +317,50 @@ function Employees() {
               </tbody>
             </table>
           </div>
+
+          {/* Sticky Bottom Pagination Bar */}
+          <div className="emp-pagination-bar-compact">
+            <div className="emp-pagination-info">
+              Showing Page <span className="emp-page-num">{page}</span> (7 items per page)
+            </div>
+            <div className="emp-pagination-controls">
+              <button
+                className="emp-nav-btn-compact"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+              >
+                ← Previous Page
+              </button>
+              <button
+                className="emp-nav-btn-compact"
+                disabled={employees.length < pageSize || loading}
+                onClick={() => setPage((prev) => prev + 1)}
+              >
+                Next Page →
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Confirm delete modal */}
+        {/* Delete Confirmation Modal */}
         {deleteId && (
           <div className="modal-overlay" onClick={() => setDeleteId(null)}>
             <div className="modal-box" onClick={(e) => e.stopPropagation()}>
               <div className="modal-icon">🗑️</div>
-              <h3>Delete employee?</h3>
-              <p>
-                This will permanently remove the employee and all their associated data. This action
-                cannot be undone.
-              </p>
+              <h3>Delete Employee?</h3>
+              <p>Are you sure you want to remove this employee record?</p>
               <div className="modal-actions">
                 <button className="modal-cancel-btn" onClick={() => setDeleteId(null)}>
                   Cancel
                 </button>
                 <button className="modal-confirm-btn" onClick={confirmDelete}>
-                  Yes, delete
+                  Delete
                 </button>
               </div>
             </div>
           </div>
         )}
-      </>
+      </div>
     </AdminLayout>
   );
 }

@@ -5,21 +5,25 @@ import models.LeaveRequest;
 import java.util.List;
 
 public interface LeaveRequestRepository {
-  List<LeaveRequest> getRecentLeaves(int limit);
+    List<LeaveRequest> getRecentLeaves(int limit);
 
-  int countByStatus(String status);
+    int countByStatus(String status);
 
-  List<LeaveRequest> findByEmployeeId(Long employeeId);
+    List<LeaveRequest> findByEmployeeId(Long employeeId);
 
-  void save(LeaveRequest leaveRequest);
+    void save(LeaveRequest leaveRequest);
 
-  void update(LeaveRequest leaveRequest);
+    void update(LeaveRequest leaveRequest);
 
-  void delete(LeaveRequest leave);
+    void delete(LeaveRequest leave);
 
-  List<LeaveRequest> findAll();
+    List<LeaveRequest> findAll();
 
-  List<LeaveRequest> findByStatus(String status);
+    List<LeaveRequest> findAll(int page, int pageSize);
 
-  LeaveRequest findById(Long id);
+    List<LeaveRequest> findByStatus(String status);
+
+    List<LeaveRequest> findByStatus(String status, int page, int pageSize);
+
+    LeaveRequest findById(Long id);
 }

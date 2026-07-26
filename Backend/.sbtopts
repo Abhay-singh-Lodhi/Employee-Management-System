@@ -1,0 +1,4 @@
+-J-Xms512m
+-J-Xmx2048m
+-J-XX:MetaspaceSize=256m
+-J-XX:MaxMetaspaceSize=512m

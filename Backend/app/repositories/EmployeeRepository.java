@@ -6,19 +6,21 @@ import java.util.List;
 
 public interface EmployeeRepository {
 
-  int countEmployees();
+    int countEmployees();
 
-  List<Employee> getRecentEmployees(int limit);
+    List<Employee> getRecentEmployees(int limit);
 
-  void save(Employee employee);
+    void save(Employee employee);
 
-  Employee findById(Long id);
+    Employee findById(Long id);
 
-  List<Employee> search(String keyword, String department);
+    List<Employee> search(String keyword, String department);
 
-  void update(Employee employee);
+    List<Employee> search(String keyword, String department, int page, int pageSize);
 
-  void delete(Employee employee);
+    void update(Employee employee);
 
-  Employee findByEmail(String email);
+    void delete(Employee employee);
+
+    Employee findByEmail(String email);
 }
